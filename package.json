@@ -1,0 +1,13 @@
+{
+  "name": "stella",
+  "version": "1.0.0",
+  "private": true,
+  "description": "STELLA \u2014 a music-learning platform built on the GUITARRR audio engine.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

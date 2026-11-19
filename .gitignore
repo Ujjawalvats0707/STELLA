@@ -1,0 +1,13 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies and local tooling
+node_modules/
+.vercel/
+.DS_Store
+npm-debug.log*
+
+# Local logs
+*.log

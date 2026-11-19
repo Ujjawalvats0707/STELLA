@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f6f1e7" />
+  <meta name="description" content="STELLA — a calm place to learn music, with live chord feedback for guitar." />
+  <title>STELLA — Learn music, beautifully</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/stella-brand.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-view="boot" data-instrument="guitar">
+  <noscript><p class="noscript">STELLA needs JavaScript to run.</p></noscript>
+
+  <!-- ============ BOOT ============ -->
+  <div id="bootScreen" class="boot" role="status" aria-live="polite"><img class="boot-logo" src="/favicon.svg" alt="" /><b>STELLA</b><small>LEARN · PRACTICE · PLAY</small></div>
+
+  <!-- ============ LOG IN / SIGN UP ============ -->
+  <main id="authView" class="auth" aria-labelledby="authHeading">
+    <section class="auth-art" aria-hidden="true">
+      <img class="auth-brand-art" src="/assets/stella-brand.png" alt="STELLA — Learn · Practice · Play" />
+      <blockquote>Music is the shorthand<br />of emotion.<footer>— Leo Tolstoy</footer></blockquote>
+      <p>Live chord feedback, honest progress, and a quiet place to practise.</p>
+    </section>
+    <section class="auth-card">
+      <h1 id="authHeading">Welcome to <em>Stella</em></h1>
+      <div id="backendBanner" class="banner" hidden></div>
+      <div class="auth-tabs" role="tablist" aria-label="Account">
+        <button type="button" role="tab" id="tabLogin" aria-selected="true" aria-controls="loginForm">Log in</button>
+        <button type="button" role="tab" id="tabSignup" aria-selected="false" aria-controls="signupForm">Create account</button>
+      </div>
+
+      <form id="loginForm" class="form" novalidate>
+        <label>Email<input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com" /></label>
+        <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password" /></label>
+        <button class="btn block" type="submit" id="loginSubmit">Log in</button>
+        <button class="link-btn" type="button" id="forgotButton">Forgot your password?</button>
+      </form>
+
+      <form id="signupForm" class="form" hidden novalidate>
+        <label>Your name<input id="signupName" type="text" autocomplete="name" required maxlength="60" placeholder="Alex" /></label>
+        <label>Email<input id="signupEmail" type="email" autocomplete="email" required placeholder="you@example.com" /></label>
+        <label>Password<input id="signupPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters" /></label>
+        <button class="btn block" type="submit" id="signupSubmit">Create account</button>
+        <small class="fine">Passwords are handled by Supabase Auth. STELLA never sees or stores them.</small>
+      </form>
+
+      <form id="resetForm" class="form" hidden novalidate>
+        <h2>Choose a new password</h2>
+        <label>New password<input id="resetPassword" type="password" autocomplete="new-password" required minlength="8" /></label>
+        <button class="btn block" type="submit">Save password</button>
+      </form>
+
+      <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+
+      <div class="auth-divider"><span>or</span></div>
+      <button class="btn ghost block" type="button" id="guestButton">Continue as guest</button>
+      <small class="fine" id="guestNote">Guest progress stays in this browser only. Nothing is uploaded and there is no account.</small>
+    </section>
+  </main>
+
+  <!-- ============ ONBOARDING ============ -->
+  <main id="onboardView" class="onboard" aria-labelledby="onboardHeading">
+    <div class="onboard-card">
+      <span class="kicker" id="onboardStep">STEP 1 OF 2</span>
+      <h1 id="onboardHeading">What will you play?</h1>
+      <p class="lede" id="onboardLede">Pick your instrument. You can change it any time in your profile.</p>
+      <div id="instrumentGrid" class="choice-grid" role="radiogroup" aria-label="Instrument"></div>
+      <div id="levelGrid" class="choice-grid levels" role="radiogroup" aria-label="Experience level" hidden></div>
+      <p id="onboardMessage" class="auth-message" role="status" aria-live="polite"></p>
+      <div class="onboard-actions">
+        <button class="btn ghost" type="button" id="onboardBack" hidden>Back</button>
+        <button class="btn" type="button" id="onboardNext">Continue</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ APP ============ -->
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <a class="wordmark" href="#" data-section="dashboard"><img class="wordmark-icon" src="/favicon.svg" alt="" /><span>STELLA</span></a>
+      <div class="rail-label">LEARN</div>
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-item active" data-section="dashboard" aria-current="page"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></button>
+        <button class="nav-item" data-section="discover" aria-current="false"><span class="nav-icon">⌕</span><span class="nav-label">Find songs</span></button>
+        <button class="nav-item" data-section="studio" aria-current="false"><span class="nav-icon">◒</span><span class="nav-label">Practice</span></button>
+        <button class="nav-item" data-section="library" aria-current="false"><span class="nav-icon">▱</span><span class="nav-label">My library</span></button>
+        <button class="nav-item" data-section="uploads" aria-current="false"><span class="nav-icon">↥</span><span class="nav-label">My uploads</span></button>
+        <button class="nav-item" data-section="import" aria-current="false"><span class="nav-icon">✎</span><span class="nav-label">Write a chord sheet</span></button>
+      </nav>
+      <div class="rail-label">TOOLS</div>
+      <nav class="nav" aria-label="Tools">
+        <button class="nav-item" data-section="tuner" aria-current="false"><span class="nav-icon">⌁</span><span class="nav-label">Tuner</span></button>
+        <button class="nav-item" data-section="stats" aria-current="false"><span class="nav-icon">▥</span><span class="nav-label">Progress</span></button>
+        <button class="nav-item" data-section="assistant" aria-current="false"><span class="nav-icon">✦</span><span class="nav-label">Ask Stella</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" data-section="settings" aria-current="false"><span class="nav-icon">◌</span><span class="nav-label">Settings</span></button>
+        <button class="account" id="accountButton" data-section="profile" type="button" aria-label="Open your profile">
+          <span class="avatar" id="sidebarAvatar">S</span>
+          <span><b id="sidebarName">Guest</b><small id="sidebarSub">This browser only</small></span>
+        </button>
+        <button class="link-btn" type="button" id="logoutButton">Log out</button>
+      </div>
+    </aside>
+
+    <main class="shell">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <div class="top-context"><span class="status-dot"></span><b id="pageTitle">HOME</b></div>
+        <label class="command-search"><span aria-hidden="true">⌕</span><input id="q" data-hook="song-search" type="search" placeholder="Search songs or artists" aria-label="Search songs or artists" /><kbd>⌘K</kbd></label>
+        <div class="topbar-tools">
+          <span class="chip" id="instrumentChip">Guitar</span>
+          <span class="mic-status" id="micStatus" role="status" aria-live="polite"><i></i>Mic ready</span>
+          <button class="avatar avatar-btn" id="topAvatar" data-section="profile" type="button" aria-label="Your profile">S</button>
+        </div>
+      </header>
+
+      <!-- ---------- HOME ---------- -->
+      <section class="section active" id="dashboardSection" data-panel="dashboard" data-title="Home">
+        <div class="page-head">
+          <div><span class="kicker" id="dashDate"></span><h1 id="dashGreeting">Welcome back.</h1></div>
+          <div class="head-actions"><button class="btn ghost" type="button" data-goto="discover">Find a song</button></div>
+        </div>
+        <div id="guestNotice" class="banner" hidden></div>
+        <div class="dash-grid">
+          <article class="card continue" id="dashContinue" aria-label="Continue learning"></article>
+          <article class="card" id="dashStats" aria-label="This week"></article>
+          <article class="card span-2" id="dashProgress" aria-label="Learning progress"></article>
+          <article class="card" id="dashInstrument" aria-label="Your instrument"></article>
+          <article class="card span-3" id="dashRecommended" aria-label="Recommended exercises"></article>
+          <article class="card" id="dashHistory" aria-label="Practice history"></article>
+          <article class="card" id="dashRecent" aria-label="Recently practised"></article>
+          <article class="card" id="dashFavorites" aria-label="Favourite songs"></article>
+        </div>
+      </section>
+
+      <!-- ---------- FIND SONGS ---------- -->
+      <section class="section" id="discoverSection" data-panel="discover" data-title="Find songs">
+        <div class="page-head"><div><span class="kicker">SONGS</span><h1>Find something <em>worth playing.</em></h1></div></div>
+        <form class="search-large" id="songSearchForm" role="search">
+          <span aria-hidden="true">⌕</span>
+          <input id="discoverSearch" type="search" autocomplete="off" placeholder="Search by song title or artist" aria-label="Search by song title or artist" />
+          <button class="btn" type="submit">Search</button>
+        </form>
+        <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
+        <div class="result-list" id="searchResults"></div>
+
+        <div class="sub-head"><h2>Practice songs &amp; drills</h2>
+          <div class="filter-pills" role="group" aria-label="Filter practice songs">
+            <button class="selected" type="button" aria-pressed="true">All</button>
+            <button type="button" aria-pressed="false">Beginner</button>
+            <button type="button" aria-pressed="false">Fingerstyle</button>
+          </div>
+        </div>
+        <p class="quiet-note">Public-domain songs and original drills with chord sheets you can practise right away.</p>
+        <div class="discover-grid" data-hook="search-results"></div>
+      </section>
+
+      <!-- ---------- SONG PAGE ---------- -->
+      <section class="section" id="songSection" data-panel="song" data-title="Song">
+        <div id="songView"></div>
+      </section>
+
+      <!-- ---------- PRACTICE ---------- -->
+      <section class="section" id="studioSection" data-panel="studio" data-title="Practice">
+        <div class="page-head">
+          <div><span class="kicker">PRACTICE</span><h1>Make the next chord <em>inevitable.</em></h1></div>
+          <button class="btn ghost" id="changeSong" type="button">Change song</button>
+        </div>
+        <div id="practiceNote" class="banner" hidden></div>
+
+        <div class="now-playing">
+          <div class="cover"><span>ST</span><b>01<span>/</span>04</b></div>
+          <div class="track-copy"><span class="mini-label">CURRENT SONG</span><h2 id="songTitle">Open chord warm-up</h2><p id="songArtist">STELLA practice drill</p>
+            <div class="song-meta"><span id="songTempoMeta">70 BPM</span><span id="songTuningMeta">STANDARD TUNING</span><span id="songLengthMeta">00:00</span></div></div>
+          <button class="btn ghost" type="button" id="openSongPage">Chord sheet</button>
+        </div>
+
+        <div class="mode-bar">
+          <div><span class="mini-label">PRACTICE MODE</span><p>Choose whether the lane waits for you.</p></div>
+          <div class="protocols">
+            <button class="protocol active" id="beginnerMode" type="button" aria-pressed="true"><span><b>Wait for me</b><small>Pauses until you play the chord</small></span></button>
+            <button class="protocol" id="proMode" type="button" aria-pressed="false"><span><b>Flow</b><small>Keeps moving, like a band</small></span></button>
+          </div>
+        </div>
+
+        <div class="cockpit-grid">
+          <div class="visual-card">
+            <div class="visual-head"><div><span class="live-mark"></span><b>CHORD LANE</b><small>Chords travel left to the line</small></div><div class="visual-state" id="feedbackChip" role="status" aria-live="polite">WAITING FOR CHORD</div></div>
+            <div class="canvas-stage"><canvas id="waterfallCanvas" aria-label="Horizontal six-string chord lane"></canvas>
+              <div class="canvas-overlay"><div class="pause-message" id="pauseMessage" role="status" aria-live="polite" hidden><span class="pause-symbol">Ⅱ</span><strong>Waiting for your hands</strong><small>Play <b id="expectedChord">—</b> at the line</small></div></div></div>
+            <div class="fretboard-stage"><canvas id="fretboardCanvas" aria-label="Current chord fretboard"></canvas><span>CURRENT SHAPE</span></div>
+            <div class="transport">
+              <button class="round-control" id="restartButton" type="button" aria-label="Restart practice">↺</button>
+              <button class="round-control" id="previousChord" type="button" aria-label="Previous chord">‹</button>
+              <button class="main-play" id="playButton" type="button" aria-label="Play practice" aria-pressed="false">▶</button>
+              <button class="round-control" id="nextChord" type="button" aria-label="Next chord">›</button>
+              <div class="transport-sep"></div>
+              <label class="volume">VOL <input id="volumeSlider" type="range" min="0" max="100" value="72" aria-label="Feedback sound volume" /></label>
+              <button class="micro-control active" id="metronomeToggle" type="button" aria-pressed="true">♩ Metronome</button>
+              <button class="micro-control" id="speedSelector" type="button" aria-label="Change playback speed">1×</button>
+            </div>
+          </div>
+
+          <aside class="inspector">
+            <div class="inspector-card"><div class="card-top"><span class="mini-label">ON THE LINE</span><span class="sequence" id="chordSequence">—</span></div>
+              <div class="inspector-chord" id="currentChord">—</div>
+              <div class="fingering"><span>FRET SHAPE · LOW TO HIGH</span><b>—</b></div>
+              <div class="fingering expected"><span>EXPECTED NOTES</span><p id="expectedNotes">—</p></div></div>
+            <div class="inspector-card"><div class="card-top"><span class="mini-label">COMING UP</span></div>
+              <div class="next-chord"><strong id="nextChordLabel">—</strong><i>→</i></div></div>
+            <div class="inspector-card listening-card" id="chordFeedback"><div><span class="mini-label">MICROPHONE</span><strong id="feedbackStatus">Connect your microphone</strong><small id="feedbackDetail">Nothing is requested until you press the button.</small></div><span class="meter" aria-hidden="true"><i id="micLevel"></i></span><button id="micButton" type="button" aria-label="Connect microphone">↗</button></div>
+          </aside>
+        </div>
+
+        <div class="session-footer">
+          <div class="progress-card"><div class="footer-head"><span class="mini-label">POSITION</span><strong><span id="playedTime">00:00</span><small> / <span id="totalTime">00:00</span></small></strong></div>
+            <div class="progress-line"><i id="telemetryProgress"></i></div><div class="footer-foot"><span>LOOP PROGRESS</span><span id="telemetryPercent">0%</span></div></div>
+          <div class="footer-metric"><span class="mini-label">MISTAKES</span><b id="mistakeCount">00</b><small>total</small></div>
+          <div class="footer-metric"><span class="mini-label">ACCURACY</span><b id="accuracyValue">0%</b><small id="accuracyLabel">verified chords</small></div>
+          <div class="footer-metric"><span class="mini-label">CLEAN STREAK</span><b id="streakCount">00</b><small>chords in a row</small></div>
+          <div class="tempo-card"><span class="mini-label">TEMPO</span><b id="bpmDisplay">92 <small>BPM</small></b><input id="bpmSlider" type="range" min="50" max="180" value="92" aria-label="Tempo in beats per minute" /><button class="micro-control" id="countInToggle" type="button" aria-pressed="false">Count-in</button></div>
+        </div>
+
+        <div class="card sheet-card" id="practiceSheet" aria-label="Chord sheet for this song"></div>
+      </section>
+
+      <!-- ---------- LIBRARY ---------- -->
+      <section class="section" id="librarySection" data-panel="library" data-title="My library">
+        <div class="page-head"><div><span class="kicker">YOUR REPERTOIRE</span><h1>My <em>library.</em></h1></div>
+          <label class="mini-search"><span aria-hidden="true">⌕</span> <input id="librarySearch" type="search" placeholder="Filter songs" aria-label="Filter library songs" /></label></div>
+        <div class="library-tabs" role="group" aria-label="Library filters">
+          <button class="active" type="button" data-library-tab="recently" aria-pressed="true">Recently played</button>
+          <button type="button" data-library-tab="favorites" aria-pressed="false">Favourites</button>
+          <button type="button" data-library-tab="custom" aria-pressed="false">My chord sheets</button>
+        </div>
+        <div class="library-table" data-hook="library"></div>
+      </section>
+
+      <!-- ---------- UPLOADS ---------- -->
+      <section class="section" id="uploadsSection" data-panel="uploads" data-title="My uploads">
+        <div class="page-head"><div><span class="kicker">PERSONAL LIBRARY</span><h1>Your own <em>songs.</em></h1></div></div>
+        <div class="two-col">
+          <form class="card form" id="uploadForm" novalidate>
+            <h2>Add a song</h2>
+            <div class="audio-drop" id="audioDrop" tabindex="0" role="button" aria-label="Choose an audio file">
+              <strong>Drop an audio file here</strong><small>MP3, WAV, M4A, AAC, OGG, WebM or FLAC · up to 25 MB</small>
+              <button class="btn ghost" type="button" id="audioBrowse">Browse files</button>
+              <input id="audioFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm" hidden />
+            </div>
+            <div id="audioPreview" class="audio-preview" hidden>
+              <audio id="audioPreviewPlayer" controls preload="metadata"></audio>
+              <div><small id="audioMeta"></small><button class="link-btn" type="button" id="audioClear">Remove file</button></div>
+            </div>
+            <label>Title<input id="uploadTitle" type="text" maxlength="120" required placeholder="Song title" /></label>
+            <div class="row">
+              <label>Artist<input id="uploadArtist" type="text" maxlength="120" placeholder="Optional" /></label>
+              <label>Tempo (BPM)<input id="uploadBpm" type="number" min="30" max="300" value="92" /></label>
+            </div>
+            <label>Chord sheet<textarea id="uploadSheet" rows="6" placeholder="Paste your own chords. Use [Am]word markers or plain chord lines like  Am  G  C  D"></textarea></label>
+            <label>Practice notes<textarea id="uploadNotes" rows="3" placeholder="Capo position, strumming pattern, reminders…"></textarea></label>
+            <p class="quiet-note" id="uploadHint"></p>
+            <p id="uploadStatus" class="auth-message" role="status" aria-live="polite"></p>
+            <button class="btn" type="submit" id="uploadSubmit">Save to my library</button>
+          </form>
+          <div class="card">
+            <h2>Your songs</h2>
+            <div id="uploadList" class="upload-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- WRITE A CHORD SHEET ---------- -->
+      <section class="section" id="importSection" data-panel="import" data-title="Write a chord sheet">
+        <div class="page-head"><div><span class="kicker">BUILD A SESSION</span><h1>Bring your chords <em>to life.</em></h1></div></div>
+        <div class="two-col">
+          <div class="card form">
+            <h2>Enter a progression</h2>
+            <p class="quiet-note">Type chords in the order you will play them. STELLA turns them into a practice lane.</p>
+            <label>Song title<input id="songTitleInput" type="text" placeholder="e.g. Morning loop" /></label>
+            <label>Tempo (BPM)<input id="composeBpm" type="number" min="50" max="180" value="92" /></label>
+            <label>Chord progression<textarea id="composeInput" data-hook="compose" placeholder="G   Em   C   D" aria-describedby="supportedChordList"></textarea><small id="supportedChordList" class="quiet-note">Recognised shapes: C, G, D, A, E, Am, Em, Dm</small></label>
+            <button class="btn" id="buildPracticeButton" type="button">Build practice lane</button>
+          </div>
+          <div class="card form">
+            <h2>Import a chord file</h2>
+            <p class="quiet-note">Upload a TXT or JSON file of chord names. Audio is not transcribed automatically.</p>
+            <div class="dropzone"><strong>Drop a chord file here</strong><small>TXT or JSON · chord names only</small>
+              <button class="btn ghost" id="browseChordFile" type="button">Browse files</button>
+              <input id="chordFileInput" type="file" accept=".txt,.json,text/plain,application/json" hidden /></div>
+            <p class="quiet-note">PDF and MIDI parsing are not available yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- TUNER ---------- -->
+      <section class="section" id="tunerSection" data-panel="tuner" data-title="Tuner">
+        <div class="page-head"><div><span class="kicker">PRECISION TOOL</span><h1>Dial in <em>your sound.</em></h1></div>
+          <div class="connection-badge"><i></i><span>MIC NOT CONNECTED</span><button class="btn ghost small" id="tunerMicButton" type="button" aria-label="Connect microphone">Connect mic</button></div></div>
+        <div id="tunerNote" class="banner" hidden></div>
+        <div class="tuner-grid">
+          <div class="tuner-console card"><span class="mini-label">DETECTED NOTE</span><div class="note-readout">—<small></small></div>
+            <div class="needle"><i></i><b></b></div>
+            <div class="needle-labels"><span>FLAT</span><strong>IN TUNE</strong><span>SHARP</span></div>
+            <div class="hz">— <small>HZ</small></div>
+            <p id="tunerStatus" class="tuner-status" role="status" aria-live="polite">Connect the microphone to start tuning.</p></div>
+          <div class="tuning-list card"><span class="mini-label">STANDARD TUNING · EADGBE</span>
+            <div class="strings">
+              <button type="button" data-string-number="6" aria-pressed="false">E<small>82.4 Hz</small></button>
+              <button type="button" data-string-number="5" aria-pressed="false">A<small>110.0 Hz</small></button>
+              <button type="button" data-string-number="4" aria-pressed="false">D<small>146.8 Hz</small></button>
+              <button type="button" data-string-number="3" aria-pressed="false">G<small>196.0 Hz</small></button>
+              <button type="button" data-string-number="2" aria-pressed="false">B<small>246.9 Hz</small></button>
+              <button type="button" data-string-number="1" aria-pressed="false">e<small>329.6 Hz</small></button>
+            </div>
+            <p class="quiet-note">Alternate tunings are not supported by the current audio engine.</p></div>
+        </div>
+      </section>
+
+      <!-- ---------- PROGRESS ---------- -->
+      <section class="section" id="statsSection" data-panel="stats" data-title="Progress">
+        <div class="page-head"><div><span class="kicker">YOUR MOMENTUM</span><h1>Practice that <em>compounds.</em></h1></div></div>
+        <div class="stats-cards">
+          <div class="card"><span class="mini-label">TIME PRACTISED</span><b id="statsPracticeTime">0m</b><small id="statsScope">Across all sessions</small></div>
+          <div class="card"><span class="mini-label">ACCURACY</span><b id="statsAccuracyValue">0%</b><small>All verified attempts</small></div>
+          <div class="card"><span class="mini-label">CHORDS VERIFIED</span><b id="statsVerified">0</b><small>Played correctly</small></div>
+          <div class="card accent"><span class="mini-label">CURRENT STREAK</span><b id="statsCurrentStreak">0</b><small>Best: <span id="statsBestStreak">0</span></small></div>
+        </div>
+        <div class="card chart-panel"><div><span class="mini-label">PRACTICE MINUTES</span><h2>The last seven days</h2></div><div class="bars" role="img" aria-label="Daily practice minutes for the last seven days"></div></div>
+        <div class="card" id="chordAccuracy"></div>
+      </section>
+
+      <!-- ---------- ASSISTANT ---------- -->
+      <section class="section" id="assistantSection" data-panel="assistant" data-title="Ask Stella">
+        <div class="page-head"><div><span class="kicker">PRACTICE COMPANION</span><h1>Ask <em>Stella.</em></h1></div><span class="status-pill" id="assistantStatus">Checking…</span></div>
+        <div class="card chat-card">
+          <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-relevant="additions"></div>
+          <div class="prompt-row" id="promptRow"></div>
+          <p class="quiet-note" id="assistantPrivacy" hidden></p>
+          <form class="chat-form" id="chatForm"><input id="chatInput" autocomplete="off" maxlength="2000" placeholder="Ask about a chord, a song, or what to practise next…" aria-label="Message Stella" /><button class="btn" type="submit" id="chatSend">Send</button></form>
+        </div>
+      </section>
+
+      <!-- ---------- PROFILE ---------- -->
+      <section class="section" id="profileSection" data-panel="profile" data-title="Profile">
+        <div class="page-head"><div><span class="kicker">ACCOUNT</span><h1>Your <em>profile.</em></h1></div></div>
+        <div class="two-col">
+          <form class="card form" id="profileForm" novalidate>
+            <div class="profile-head"><span class="avatar big" id="profileAvatar">S</span><div><b id="profileName">Guest</b><small id="profileEmail"></small></div></div>
+            <label>Display name<input id="profileDisplayName" type="text" maxlength="60" required /></label>
+            <label>Instrument<select id="profileInstrument"></select></label>
+            <label>Experience level<select id="profileLevel"></select></label>
+            <p id="profileMessage" class="auth-message" role="status" aria-live="polite"></p>
+            <button class="btn" type="submit" id="profileSave">Save changes</button>
+          </form>
+          <div class="card">
+            <h2>Your account</h2>
+            <dl class="facts" id="profileFacts"></dl>
+            <div class="stack">
+              <button class="btn ghost" type="button" id="profileSignupCta" hidden>Create an account to sync</button>
+              <button class="btn ghost" type="button" id="profileLogout">Log out</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- SETTINGS ---------- -->
+      <section class="section" id="settingsSection" data-panel="settings" data-title="Settings">
+        <div class="page-head"><div><span class="kicker">PREFERENCES</span><h1>Make it <em>yours.</em></h1></div></div>
+        <div class="card settings-panel">
+          <div><b>Microphone sensitivity</b><small>Saved preference. The audio engine currently uses its built-in detector thresholds.</small><span class="setting-range"><input id="micSensitivitySlider" type="range" min="0" max="100" value="68" aria-label="Microphone sensitivity" /><output id="micSensitivityValue">68%</output></span></div>
+          <div><b>Chord timing tolerance</b><small>How forgiving chord timing is</small><span class="segmented" id="detectionTolerance"><button type="button" data-tolerance="relaxed">Relaxed</button><button type="button" class="active" data-tolerance="balanced">Balanced</button><button type="button" data-tolerance="strict">Strict</button></span></div>
+          <div><b>Reduced motion</b><small>Minimise interface animation</small><button class="toggle" id="reducedMotionToggle" type="button" aria-label="Toggle reduced motion" aria-pressed="false"><i></i></button></div>
+          <div><b>Sound feedback</b><small>Play a soft tone when a chord is verified</small><button class="toggle active" id="soundFeedbackToggle" type="button" aria-label="Toggle sound feedback" aria-pressed="true"><i></i></button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="visualizer.js" defer></script>
+  <script src="app.js" type="module"></script>
+  <script src="stella/main.js" type="module"></script>
+</body>
+</html>

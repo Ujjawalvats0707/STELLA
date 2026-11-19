@@ -1,130 +1,241 @@
-# STELLA v1.0 v1.1.2
+# STELLA v1.0
 
-> **Private handoff ZIP:** This local review package intentionally includes your `.env` so the extracted copy can run with your existing configuration. Keep this ZIP private. **Never commit or upload `.env` to GitHub, send it to collaborators, or include it in a public release.** `.gitignore` excludes it. For Vercel, enter the values separately under Project Settings → Environment Variables.
+> **STELLA — Music Learning, Reimagined.**
 
+A calm, editorial music-learning platform designed to make practising music more intuitive, interactive and personal.
 
-A calm, editorial music-learning platform built on the GUITARRR practice engine.
-Live chord feedback for guitar, accounts and saved progress, song search with chord
-sheets, personal uploads and an AI practice companion (free Gemini by default).
+STELLA brings together live chord feedback for guitar, user accounts and saved progress, song discovery with chord sheets, personal uploads, instrument-specific learning resources and an AI-powered practice companion.
 
-**v1.1.2:** ships with a ready `.env` (Supabase filled in; add only your Gemini key); also accepts `NEXT_PUBLIC_SUPABASE_*` variable names. See CHANGELOG.md.
+**Release:** v1.0
 
-**v1.1.1:** assistant now runs on Google's free Gemini API (Claude still selectable);
-project restructured so it deploys to Vercel as static files plus three small functions.
+## Run it locally
 
-## Run it locally (2 minutes, nothing to sign up for)
+Requirements: Node.js 18 or later.
 
 ```bash
-node --version        # Node 18+
-npm start             # → http://localhost:3000   (no npm install needed)
+node --version
+npm start
 ```
-Open `http://localhost:3000` and press **Continue as guest**. Use `localhost` or HTTPS:
-the microphone is blocked elsewhere. To enable accounts and the assistant, copy
-`.env.example` to `.env` and follow sections 1 and 2.
 
-## The free stack
+Open `http://localhost:3000` and select **Continue as guest**.
 
-| Part | Service | Notes |
+Use `localhost` or HTTPS because browser microphone access is restricted on other origins.
+
+To enable accounts and the AI assistant, copy `.env.example` to `.env` and configure the required environment variables.
+
+**Important:** The `.env` file contains private credentials. Never commit it to GitHub or share it with collaborators. The repository includes `.env.example` as a configuration template.
+
+## The technology stack
+
+| Component | Technology | Purpose |
 |---|---|---|
-| Hosting | Vercel Hobby | free, personal / non-commercial use only |
-| Accounts + database + audio | Supabase free plan | check its current limits and inactivity rules |
-| Assistant | Google Gemini API (AI Studio key) | free tier is rate-limited; see privacy note below |
-| Song lookup | MusicBrainz | free, no key |
+| Hosting | Vercel | Website deployment |
+| Authentication | Supabase Auth | User registration and login |
+| Database | Supabase | User accounts and saved progress |
+| Storage | Supabase Storage | Personal audio uploads |
+| AI assistant | Google Gemini API | AI-powered practice assistance |
+| Song discovery | MusicBrainz | Song metadata and search |
 
-Limits and terms change. Check each provider's pricing page before launch.
+Provider pricing, usage limits and terms may change. Check their official documentation before commercial deployment.
 
-## 1. Accounts and database (Supabase)
+## 1. Accounts and database — Supabase
 
-1. Create a project at <https://supabase.com>.
-2. **SQL Editor → New query**, paste all of `supabase/schema.sql`, **Run**. (Safe to re-run.)
-   It creates tables, row-level security, a profile-on-signup trigger and a *private* `user-audio` bucket.
-3. **Project Settings → API**: copy the Project URL and the **anon/public** key into
-   `SUPABASE_URL` and `SUPABASE_ANON_KEY`. **Never use the `service_role` key.**
-4. **Authentication → URL Configuration**: set *Site URL* to your address
-   (`http://localhost:3000` locally, your Vercel URL when deployed) and add it to the redirect URLs.
-5. Optional for testing: turn off *Confirm email* (Authentication → Providers → Email).
+1. Create a project at https://supabase.com.
+2. Open **SQL Editor → New Query**.
+3. Paste the contents of `supabase/schema.sql` and run the SQL.
+4. Open **Project Settings → API** and copy your Project URL and anon/public key.
+5. Configure `SUPABASE_URL` and `SUPABASE_ANON_KEY` in your local `.env` file.
+6. Configure authentication redirect URLs under **Authentication → URL Configuration**.
 
-Passwords are handled only by Supabase Auth. Every table is protected by row-level security
-(`auth.uid() = user_id`), so users cannot read each other's data or audio.
-Saved per account: instrument and level, favourites, practice history, per-song progress,
-completed lessons, per-chord accuracy, lifetime stats, your chord sheets and uploads, and your
-last position (so you can **resume** after logging back in).
+**Security:** Never expose or use the Supabase `service_role` key in frontend code.
 
-## 2. The Stella assistant (free Gemini)
+The database schema includes user-related tables, row-level security policies, a profile-on-signup trigger and a private `user-audio` storage bucket.
 
-1. Create a key at <https://aistudio.google.com/apikey> (no billing needed).
-2. Set `GEMINI_API_KEY`. `GEMINI_MODEL` defaults to Google's rolling alias `gemini-flash-latest`.
-   If the assistant says the model was not found, set `GEMINI_MODEL` to a current id from AI Studio.
-3. The key stays on the server. Chat requires a signed-in user when Supabase is configured
-   (the server verifies the token with Supabase), or localhost when it is not.
+User data is intended to be isolated through Row Level Security (RLS), using authenticated user identity.
 
-Stella can search the built-in catalog and look up song metadata. It cannot browse the web
-and is instructed never to print copyrighted lyrics or full chord charts. With no key the
-panel says so instead of faking a reply. Prefer Claude? Set `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY`.
+Saved information includes:
 
-**Privacy:** on Google's free tier, prompts may be used to improve Google products. The app shows this
-notice beside the chat; users are asked not to share personal details.
+- Instrument and skill level
+- Favourite songs
+- Practice history
+- Per-song progress
+- Completed lessons
+- Chord accuracy
+- Lifetime statistics
+- Personal chord sheets and uploads
+- Last saved learning position
+
+## 2. STELLA AI assistant — Gemini
+
+1. Create an API key at https://aistudio.google.com/apikey.
+2. Configure `GEMINI_API_KEY` in your local `.env`.
+3. Optionally configure `GEMINI_MODEL`. The default configured model is `gemini-flash-latest`.
+4. Keep the API key on the server. Never expose it in frontend JavaScript or commit it to GitHub.
+
+The assistant can help users with music-learning questions, search the built-in catalog and look up song metadata.
+
+It is not designed to reproduce copyrighted lyrics or complete copyrighted chord charts.
+
+Without an API key, the application displays an appropriate unavailable message rather than pretending to generate a response.
+
+An alternative AI provider can be configured through the existing backend integration.
+
+**Privacy:** Review the AI provider's data-handling and retention policies before using the assistant with personal information.
 
 ## 3. Deploy to Vercel
 
-1. Push this folder to a GitHub repo (`.env` is git-ignored, keep it that way).
-2. Vercel → **Add New → Project** → import the repo. Leave Framework as *Other*; no build command.
-   `vercel.json` already sets the output folder (`public`) and security headers.
-3. **Settings → Environment Variables**: add `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
-   `GEMINI_API_KEY`, optionally `GEMINI_MODEL`, and `MUSICBRAINZ_CONTACT` (your email).
-4. Deploy, then put the Vercel URL into Supabase's Site URL / redirect URLs (step 1.4).
-5. Open the site over HTTPS (Vercel provides it) and run the checks in "Honest status".
+1. Push the project to a GitHub repository.
+2. Open Vercel and select **Add New → Project**.
+3. Import the STELLA repository.
+4. Keep the Framework Preset as **Other**.
+5. Configure the required environment variables under **Project Settings → Environment Variables**.
 
-On Vercel the rate limits and the search cache live in memory per function instance, so they are
-only soft protection. The assistant is protected by requiring sign-in. `vercel.json` allows
-`https://*.supabase.co` for connections; a custom Supabase domain must be added to its CSP.
+Required variables include:
 
-## Layout
-
-```
-public/            the website (served as static files)
-  index.html  style.css  app.js  audioEngine.js  visualizer.js
-  stella/          main · store · songs · uploads · assistant · diagrams · catalog · dom
-api/               Vercel functions: config · health · chat · songs/search
-lib/               shared server code: config · ai (Gemini/Claude) · api handlers
-server.js          local / any-Node-host server using the same lib/ handlers
-supabase/schema.sql   .env.example   vercel.json
+```env
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+GEMINI_API_KEY=
 ```
 
-`audioEngine.js` and `visualizer.js` still talk only through `app.js`, which announces `stella:*`
-events (`song-loaded`, `chord`, `attempt`, `panel`, `favorite-toggled`, `library-changed`, `app-ready`)
-that the STELLA modules listen to. Public API: `window.STELLA`.
+Optional configuration:
 
-## Songs, instruments, progress
+```env
+GEMINI_MODEL=
+MUSICBRAINZ_CONTACT=
+```
 
-* **Chord sheets** come only from the built-in public-domain catalog (Amazing Grace, Scarborough Fair,
-  Greensleeves, Oh! Susanna, Down in the Valley), original drills, or what the user pastes in
-  *My uploads*. Other songs found online show title/artist and link to Ultimate Guitar, Songsterr,
-  Chordify and YouTube lessons. Chords are limited to what the engine verifies: C G D A E Am Em Dm.
-* **Instruments** live in `public/stella/catalog.js → INSTRUMENTS`. Guitar has live microphone
-  checking. Piano, Bass and Drums get chord sheets, instrument-specific diagrams, metronome practice
-  and the assistant, but no live checking ("Wait for me" is disabled). Add an instrument by adding an entry.
-* **Progress:** a song is *learned* after verified chords equal 5 passes of its length.
+6. Deploy the project.
+7. Add the deployed Vercel URL to the Supabase authentication Site URL and redirect URLs.
+8. Open the deployed website over HTTPS and test the main application flows.
 
-## What changed from GUITARRR
+The project uses `vercel.json` for deployment configuration, routing and security headers.
 
-* `audioEngine.js`: **not modified** (byte-identical to your original).
-* `visualizer.js`: only 10 colour literals changed to the warm palette.
-* `app.js`: renamed to STELLA, imports the catalog, adds events and an integration API; removed the
-  canned "Muse preview" chat and the four demo progressions (not real charts but carried real song
-  names). Local-storage keys changed `guitarr.*` → `stella.*` (old on-device progress not migrated).
+**Important:** Vercel environment variables are configured separately from your local `.env` file. Never upload `.env` to GitHub.
 
-## Honest status
+## 4. Project structure
 
-Verified here in a headless browser (24 checks, 0 failures): guest flow, onboarding, search, song
-pages, diagrams, practice with the real visualizer, fake-mic connection, uploads, persistence,
-resume, instrument switch, mobile layout. Server verified against mock Supabase and a mock Gemini
-(auth gating, function-calling round trip, error messages, key never exposed), and the `api/`
-functions verified in a Vercel-style harness.
+```text
+public/                 Website frontend
+  index.html
+  style.css
+  app.js
+  audioEngine.js
+  visualizer.js
+  stella/               STELLA application modules
 
-**Not verified (no internet in the build environment):** a real Vercel deployment, a real Gemini reply
-and its free-tier limits, real Supabase sign-up/RLS/storage, live MusicBrainz results, and real guitar
-detection. Please test: sign up, log out and back in, upload audio, ask Stella a question, play a chord.
+api/                    Backend API routes
+  config.js
+  health.js
+  chat.js
+  songs/search.js
 
-Known limits: mic-sensitivity slider is stored but the engine has no sensitivity API (timing tolerance
-works); alternate tunings unsupported; no PDF/MIDI import; guest data does not migrate to a new account.
+lib/                    Shared backend logic
+  config.js
+  ai.js
+  api.js
+
+supabase/
+  schema.sql
+
+server.js               Local Node.js server
+package.json            Project configuration
+vercel.json             Vercel deployment configuration
+.env.example            Environment variable template
+.gitignore              Git exclusions
+.vercelignore           Vercel deployment exclusions
+```
+
+The audio engine and visualizer communicate with the STELLA application through the frontend integration layer.
+
+The public application API is available through `window.STELLA`.
+
+## 5. Songs, instruments and progress
+
+### Song discovery
+
+STELLA includes a built-in catalog containing selected public-domain songs, original practice drills and user-provided chord sheets.
+
+Song discovery can display song metadata and links to external learning resources, including Ultimate Guitar, Songsterr, Chordify and YouTube.
+
+### Instruments
+
+Available instruments include:
+
+- Guitar
+- Piano
+- Bass
+- Drums
+
+Guitar includes live microphone-based chord checking.
+
+Other instruments provide their available chord sheets, diagrams, metronome practice and assistant functionality. Live chord detection is not available for every instrument.
+
+### Learning progress
+
+STELLA tracks practice activity and learning progress, including verified chord attempts, completed lessons and song progress.
+
+A song is considered learned when its verified chord count reaches five passes of the song's length.
+
+## 6. Project history
+
+STELLA evolved from an earlier project called GUITARRR.
+
+The original audio engine was retained, while the frontend, branding, application structure and integration layer were adapted for STELLA.
+
+The project includes:
+
+- Updated STELLA branding and visual identity
+- A warm, editorial interface
+- Modular frontend architecture
+- Application event integration
+- Account and database integration
+- AI assistant integration
+- Song discovery and instrument catalog
+- Saved learning progress
+
+## 7. Testing and verification status
+
+The project has undergone development-stage testing covering areas such as:
+
+- Guest access and onboarding
+- Song search and song pages
+- Chord diagrams
+- Practice interface and visualizer
+- Upload functionality
+- Local persistence and resume behaviour
+- Instrument switching
+- Responsive mobile layout
+- Backend authentication checks
+- AI integration behaviour
+- API function handling
+
+**Production verification is still required.**
+
+The following need testing against real services and devices:
+
+- Real Vercel deployment
+- Supabase registration and login
+- Email verification
+- RLS isolation between different user accounts
+- Storage upload and access policies
+- Cross-device progress synchronization
+- Real Gemini API responses and usage limits
+- Live MusicBrainz results
+- Real-world guitar chord detection
+
+Before public launch, test registration, login, logout, saved progress, uploads, AI assistance and microphone-based practice.
+
+## 8. Known limitations
+
+- Alternate guitar tunings are not supported.
+- PDF and MIDI import are not supported.
+- The microphone sensitivity setting is stored, but the audio engine does not currently expose a dedicated sensitivity API.
+- Guest progress does not automatically migrate to a newly created account.
+- Live chord checking is not available for every instrument.
+
+---
+
+**STELLA v1.0**
+
+*Music Learning, Reimagined.*
